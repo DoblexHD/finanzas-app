@@ -45,6 +45,26 @@ section > .torre { margin-inline: 0; }
 .torre span { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .torre .vacio { flex: 1; display: grid; place-content: center; text-align: center; background: var(--alto); color: var(--suave); padding: 24px; }
 
+/* Topes, fijos y resumen */
+#demo { display: block; width: 100%; margin: 0 0 6px; padding: 11px var(--lado); background: var(--alto); color: var(--suave); font-size: 14px; }
+#demo u { color: var(--tinta); font-weight: 600; text-underline-offset: 3px; }
+#avisos:not(:empty) { padding-bottom: 18px; }
+section > .opcion { width: calc(100% - 2 * var(--lado)); margin-top: 30px; background: var(--alto); }
+.medidor { height: 12px; border-radius: 6px; background: var(--linea); overflow: hidden; margin-top: 12px; }
+.medidor i { display: block; height: 100%; width: var(--w); background: var(--c); }
+.medidor + p { padding-top: 6px; }
+.tope { display: grid; grid-template-columns: 10px 1fr 150px; gap: 12px; align-items: center; padding: 5px 0; }
+.tope i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.tope input { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dato { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 52px; padding: 9px 0; border-bottom: 1px solid var(--linea); }
+.dato small { display: block; color: var(--suave); font-size: 14px; }
+.dato b { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#d-ajustes .guardar { width: 100%; margin-top: 6px; } #a-fijos { padding-bottom: 14px; }
+h3 { font-size: 15px; font-weight: 600; color: var(--suave); padding-top: 8px; }
+dialog .filtros { margin-inline: calc(-1 * var(--lado)); }
+form .repite { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; color: var(--tinta); cursor: pointer; }
+.repite input { width: 24px; height: 24px; min-height: 0; margin: 0; accent-color: var(--comida); }
+
 /* Listas */
 .dia { display: flex; justify-content: space-between; color: var(--suave); font-size: 14px; padding: 18px 0 4px; }
 .gasto { display: grid; grid-template-columns: 6px 1fr auto; gap: 0 14px; align-items: center; width: 100%; min-height: 60px; padding: 9px 0; border-bottom: 1px solid var(--linea); }

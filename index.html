@@ -22,6 +22,7 @@
 
 <main>
   <section id="v-mes" aria-label="Tu mes">
+    <button id="demo">Estos gastos son inventados. <u>Conectar los míos</u></button>
     <header class="mes">
       <button id="antes" class="redondo" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 id="nombre-mes"></h1>
@@ -29,10 +30,12 @@
     </header>
     <p class="total" id="total"></p>
     <p class="contra" id="contra"></p>
+    <div id="avisos"></div>
     <div id="pendientes"></div>
     <div class="torre" id="torre"></div>
     <h2>Lo último</h2>
     <div id="ultimos"></div>
+    <button id="ajustes" class="opcion"><b>Topes y gastos fijos</b><span>Cuánto quieres gastar y lo que se repite cada mes</span></button>
     <p class="nota" id="nota" role="status"></p>
     <button id="conectar" class="enlace"></button> <button id="reiniciar" class="enlace">Volver a los de ejemplo</button>
   </section>
@@ -48,6 +51,8 @@
   <section id="v-meses" aria-label="Comparar meses" hidden>
     <h1>Mes a mes</h1>
     <div class="barras" id="barras"></div>
+    <h2 id="titulo-resumen"></h2>
+    <div id="resumen"></div>
     <h2 id="titulo-cambios"></h2>
     <div id="cambios"></div>
   </section>
@@ -66,6 +71,7 @@
   <label class="opcion fuerte"><input type="file" accept="image/*" capture="environment" class="foto"><b>Tomar foto</b><span>Del recibo o la factura</span></label>
   <label class="opcion"><input type="file" accept="image/*" class="foto"><b>Elegir imagen</b><span>Una foto o captura que ya tienes</span></label>
   <button class="opcion" id="a-mano"><b>Escribirlo</b><span>Bus, efectivo, sin recibo</span></button>
+  <div id="otra-vez"><h3>Otra vez, con fecha de hoy</h3><div class="filtros"></div></div>
   <button class="enlace cerrar">Cancelar</button>
 </dialog>
 
@@ -81,6 +87,7 @@
       <label>Fecha<input id="f-fecha" type="date" required></label>
       <label>Detalle<input id="f-desc" maxlength="80" autocomplete="off" placeholder="Opcional"></label>
     </div>
+    <label class="repite"><input type="checkbox" id="f-repite">Se repite cada mes</label>
     <p class="aviso" id="f-aviso" role="alert"></p>
     <button class="guardar" id="f-guardar" value="ok">Guardar</button>
     <div class="fila"><button type="button" class="enlace cerrar" id="f-cancelar">Cancelar</button><button type="button" class="enlace" id="f-borrar">Borrar gasto</button></div>
@@ -91,8 +98,20 @@
   <div class="asa"></div>
   <h2 id="c-nombre"></h2>
   <p class="contra" id="c-resumen"></p>
+  <div id="c-tope"></div>
   <div id="c-lista"></div>
   <button class="enlace cerrar">Cerrar</button>
+</dialog>
+
+<dialog id="d-ajustes" aria-label="Topes y gastos fijos">
+  <div class="asa"></div>
+  <h2>Topes del mes</h2>
+  <p class="contra">La app te avisa cuando llegues al 80 %.</p>
+  <div id="a-topes"></div>
+  <h2>Gastos fijos</h2>
+  <div id="a-fijos"></div>
+  <button class="opcion" id="a-nuevo"><b>Agregar un gasto fijo</b></button>
+  <button class="guardar cerrar">Listo</button>
 </dialog>
 
 <dialog id="d-conexion" aria-label="Conectar con tu Google">

@@ -1,7 +1,7 @@
 // Guardar en el teléfono y hablar con el servidor (CONTRATO.md).
 // Cada cambio entra primero a una cola en el teléfono y sale de ahí solo cuando el servidor lo confirma:
 // sin internet, o con Gemini caído, no se pierde ni un gasto ni una foto.
-const CAJON_EJEMPLO = 'finanzas.ejemplo', CAJON_REAL = 'finanzas.gastos', CAJON_CONEXION = 'finanzas.conexion';
+const CAJON_EJEMPLO = 'finanzas.ejemplo', CAJON_REAL = 'finanzas.gastos', CAJON_CONEXION = 'finanzas.conexion', CAJON_AJUSTES = 'finanzas.ajustes', CAJON_AJUSTES_EJEMPLO = 'finanzas.ajustes-ejemplo';
 const leerCajon = c => { try { return JSON.parse(localStorage.getItem(c)); } catch { return null; } };
 const escribir = (c, v) => { try { localStorage.setItem(c, JSON.stringify(v)); return true; } catch { return false; } };
 
@@ -10,6 +10,11 @@ let conexion = leerCajon(CAJON_CONEXION);   // { url, clave } o null: gastos inv
 function cargarGastos() {
   const g = leerCajon(conexion ? CAJON_REAL : CAJON_EJEMPLO);
   return Array.isArray(g) ? g : conexion ? [] : gastosDeEjemplo(hoy());
+}
+
+function cargarAjustes() {
+  const a = leerCajon(conexion ? CAJON_AJUSTES : CAJON_AJUSTES_EJEMPLO);
+  return a ? limpiarAjustes(a) : conexion ? SIN_AJUSTES() : ajustesDeEjemplo(hoy());
 }
 
 // ---------- Cola (IndexedDB, porque las fotos no caben en localStorage) ----------
@@ -61,7 +66,7 @@ async function conectar(url, clave) {
   if (!r.ok) return r.error || 'No se pudo conectar.';
   if (!escribir(CAJON_CONEXION, { url, clave })) return 'Este navegador no deja guardar la conexión.';
   conexion = { url, clave };
-  gastos = cargarGastos();
+  gastos = cargarGastos(); ajustes = cargarAjustes();
   await sincronizar();
   return '';
 }
@@ -89,7 +94,7 @@ async function vuelta() {
       await sacar(p.n);
       if (r.gasto && !despues) recibir(limpiar(r.gasto, hoy()), p.accion, r.aviso);
     } else if (r.codigo === 'datos') {   // repetirlo no sirve: se marca, y se borra si él ya mandó una corrección
-      if (despues) await sacar(p.n); else await conCola('readwrite', s => s.put({ ...p, error: r.error }));
+      if (despues || p.accion === 'ajustar') await sacar(p.n); else await conCola('readwrite', s => s.put({ ...p, error: r.error }));
       avisar(r.error || 'El servidor no aceptó un gasto.');
     } else {
       falla = r; saltar.add(id);
@@ -98,8 +103,12 @@ async function vuelta() {
   }
   if (!falla || falla.codigo === 'servidor') {
     const r = await pedir({ accion: 'listar' });
-    if (r.ok) cambiarLista(fusionar(r.gastos.map(g => limpiar(g, hoy())), gastos, await cola()));
-    else falla = r;
+    if (r.ok) {
+      const porEnviar = await cola();
+      if (r.ajustes && !porEnviar.some(p => p.accion === 'ajustar')) cambiarAjustes(limpiarAjustes(r.ajustes));
+      cambiarLista(fusionar(r.gastos.map(g => limpiar(g, hoy())), gastos, porEnviar));
+      anotarFijos();   // solo con la lista al día: así no revive uno borrado desde otro aparato
+    } else falla = r;
   }
   const quedan = await cola(), malos = quedan.filter(p => p.error).length, esperan = quedan.length - malos;
   if (falla?.codigo === 'clave') avisar('La clave de la app no sirve. Toca Cambiar conexión.');
