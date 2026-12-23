@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Finanzas</title>
+<meta name="claude:search" content="App de gastos personales para el celular, con datos inventados. Muestra el total del mes como una torre de colores por categoría, la lista de gastos con buscador y la comparación entre meses. Se agregan gastos con foto simulada o a mano. Control de gastos, presupuesto, recibos.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<main>
+  <section id="v-mes" aria-label="Tu mes">
+    <header class="mes">
+      <button id="antes" class="redondo" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="nombre-mes"></h1>
+      <button id="despues" class="redondo" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </header>
+    <p class="total" id="total"></p>
+    <p class="contra" id="contra"></p>
+    <div id="pendientes"></div>
+    <div class="torre" id="torre"></div>
+    <h2>Lo último</h2>
+    <div id="ultimos"></div>
+    <p class="nota" id="nota" role="status"></p>
+    <button id="conectar" class="enlace"></button> <button id="reiniciar" class="enlace">Volver a los de ejemplo</button>
+  </section>
+
+  <section id="v-lista" aria-label="Todos los gastos" hidden>
+    <h1>Gastos</h1>
+    <input id="q" type="search" placeholder="Buscar comercio o producto" aria-label="Buscar" autocomplete="off">
+    <div class="filtros" id="filtros"></div>
+    <p class="contra" id="encontrados" aria-live="polite"></p>
+    <div id="lista"></div>
+  </section>
+
+  <section id="v-meses" aria-label="Comparar meses" hidden>
+    <h1>Mes a mes</h1>
+    <div class="barras" id="barras"></div>
+    <h2 id="titulo-cambios"></h2>
+    <div id="cambios"></div>
+  </section>
+</main>
+
+<nav>
+  <button data-ver="mes"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16v9H4z"/></svg>Mes</button>
+  <button data-ver="lista"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Gastos</button>
+  <button data-ver="meses"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Meses</button>
+  <button id="nuevo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Agregar</button>
+</nav>
+
+<dialog id="d-nuevo" aria-label="Agregar un gasto">
+  <div class="asa"></div>
+  <h2>Agregar un gasto</h2>
+  <label class="opcion fuerte"><input type="file" accept="image/*" capture="environment" class="foto"><b>Tomar foto</b><span>Del recibo o la factura</span></label>
+  <label class="opcion"><input type="file" accept="image/*" class="foto"><b>Elegir imagen</b><span>Una foto o captura que ya tienes</span></label>
+  <button class="opcion" id="a-mano"><b>Escribirlo</b><span>Bus, efectivo, sin recibo</span></button>
+  <button class="enlace cerrar">Cancelar</button>
+</dialog>
+
+<dialog id="d-gasto" aria-label="Datos del gasto">
+  <div class="asa"></div>
+  <form id="f" method="dialog" novalidate>
+    <figure id="f-foto" hidden><img alt="Tu recibo"><figcaption><span id="f-lectura" role="status"></span> <a id="f-enlace" target="_blank" rel="noreferrer">Ver el recibo</a></figcaption></figure>
+    <label class="monto"><span class="oculto">Total en pesos</span><input id="f-total" inputmode="numeric" placeholder="$ 0" autocomplete="off"></label>
+    <label>¿Dónde?<input id="f-comercio" list="comercios" maxlength="60" autocomplete="off" placeholder="Comercio"></label>
+    <datalist id="comercios"></datalist>
+    <fieldset><legend>¿En qué?</legend><div class="cats" id="f-cats"></div></fieldset>
+    <div class="dos">
+      <label>Fecha<input id="f-fecha" type="date" required></label>
+      <label>Detalle<input id="f-desc" maxlength="80" autocomplete="off" placeholder="Opcional"></label>
+    </div>
+    <p class="aviso" id="f-aviso" role="alert"></p>
+    <button class="guardar" id="f-guardar" value="ok">Guardar</button>
+    <div class="fila"><button type="button" class="enlace cerrar" id="f-cancelar">Cancelar</button><button type="button" class="enlace" id="f-borrar">Borrar gasto</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-cat" aria-labelledby="c-nombre">
+  <div class="asa"></div>
+  <h2 id="c-nombre"></h2>
+  <p class="contra" id="c-resumen"></p>
+  <div id="c-lista"></div>
+  <button class="enlace cerrar">Cerrar</button>
+</dialog>
+
+<dialog id="d-conexion" aria-label="Conectar con tu Google">
+  <div class="asa"></div>
+  <h2>Conectar con tu Google</h2>
+  <form id="c" method="dialog" novalidate>
+    <label>Dirección del servidor<input id="c-url" type="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://script.google.com/…"></label>
+    <label>Clave de la app<input id="c-clave" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <p class="aviso" id="c-aviso" role="alert"></p>
+    <button class="guardar" id="c-guardar">Conectar</button>
+    <div class="fila"><button type="button" class="enlace cerrar">Cancelar</button></div>
+  </form>
+</dialog>
+
+<div id="tostada" role="status" hidden><span></span><button class="enlace">Deshacer</button></div>
+
+<script src="calculos.js"></script>
+<script src="ejemplo.js"></script>
+<script src="nube.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
