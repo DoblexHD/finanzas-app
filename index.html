@@ -23,6 +23,7 @@
 <main>
   <section id="v-mes" aria-label="Tu mes">
     <button id="demo">Estos gastos son inventados. <u>Conectar los míos</u></button>
+    <div class="col">
     <header class="mes">
       <button id="antes" class="redondo" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 id="nombre-mes"></h1>
@@ -33,11 +34,14 @@
     <div id="avisos"></div>
     <div id="pendientes"></div>
     <div class="torre" id="torre"></div>
+    </div>
+    <div class="col">
     <h2>Lo último</h2>
     <div id="ultimos"></div>
     <button id="ajustes" class="opcion"><b>Topes y gastos fijos</b><span>Cuánto quieres gastar y lo que se repite cada mes</span></button>
     <p class="nota" id="nota" role="status"></p>
     <button id="conectar" class="enlace"></button> <button id="reiniciar" class="enlace">Volver a los de ejemplo</button>
+    </div>
   </section>
 
   <section id="v-lista" aria-label="Todos los gastos" hidden>

@@ -11,7 +11,7 @@
 html { background: var(--fondo); -webkit-text-size-adjust: 100%; }
 body { font: 16px/1.4 Archivo, -apple-system, system-ui, sans-serif; color: var(--tinta); background: var(--fondo); overflow-x: clip; }
 main { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 104px); }
-section > * { margin-inline: var(--lado); }
+section > :not(.col), .col > * { margin-inline: var(--lado); }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
@@ -34,7 +34,7 @@ h2 { font-size: 20px; font-weight: 700; padding-block: 30px 6px; }
 .mes ~ .contra { padding-block: 6px 18px; }
 
 /* La torre: cada bloque mide lo que pesó en el mes */
-section > .torre { margin-inline: 0; }
+.col > .torre { margin-inline: 0; }
 .torre { display: flex; flex-direction: column; gap: 2px; height: clamp(330px, 52svh, 520px); }
 .torre button { flex: var(--p) 1 0; min-height: 44px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
   padding: 9px var(--lado); background: var(--c); color: #111318; font-weight: 750; font-size: 18px; line-height: 1.25; overflow: hidden; }
@@ -49,7 +49,7 @@ section > .torre { margin-inline: 0; }
 #demo { display: block; width: 100%; margin: 0 0 6px; padding: 11px var(--lado); background: var(--alto); color: var(--suave); font-size: 14px; }
 #demo u { color: var(--tinta); font-weight: 600; text-underline-offset: 3px; }
 #avisos:not(:empty) { padding-bottom: 18px; }
-section > .opcion { width: calc(100% - 2 * var(--lado)); margin-top: 30px; background: var(--alto); }
+.col > .opcion { width: calc(100% - 2 * var(--lado)); margin-top: 30px; background: var(--alto); }
 .medidor { height: 12px; border-radius: 6px; background: var(--linea); overflow: hidden; margin-top: 12px; }
 .medidor i { display: block; height: 100%; width: var(--w); background: var(--c); }
 .medidor + p { padding-top: 6px; }
@@ -132,6 +132,16 @@ figure img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; 
 #tostada { position: fixed; z-index: 2; left: 50%; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom) + 92px); width: min(92vw, 420px); display: flex; justify-content: space-between; align-items: center;
   padding: 6px 16px; min-height: 52px; border-radius: 16px; background: var(--tinta); color: #111318; font-weight: 600; }
 #tostada .enlace { color: #111318; }
+
+/* Computador: el mes a la izquierda y lo último a la derecha */
+@media (min-width: 900px) {
+  main:has(#v-mes:not([hidden])) { max-width: 1080px; }
+  #v-mes:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-items: start; }
+  #demo { grid-column: 1 / -1; }
+  .col > h2:first-child { padding-top: 14px; }
+  dialog { margin: auto; border-radius: 24px; }
+  .asa { display: none; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] { animation: sube .22s cubic-bezier(.2, .8, .3, 1); }
